@@ -3,54 +3,55 @@ import './App.css';
 import Header from './MyComponants/Header';
 import Todos from './MyComponants/Todos';
 import Footer from './MyComponants/Footer';
-import React, { useState } from 'react';
+import React, { useState, useEffect, useEffectEvent } from 'react';
 import AddTodo from './MyComponants/AddTodo';
-
+1
 function App() {
-
-  const onDelete=(todo)=>{
-    console.log("i am ondelete of todo", todo)
-    setTodos(todos.filter((e)=>{
-  return e!==todo;
-    }));
+  let initTodo;
+  if (localStorage.getItem('todos') === null) {
+    initTodo = [];
+  } else {
+    initTodo = JSON.parse(localStorage.getItem('todos'));
   }
+  const onDelete = (todo) => {
+    console.log('i am ondelete of todo', todo);
+    setTodos(
+      todos.filter((e) => {
+        return e !== todo;
+      }),
+    );
+    localStorage.setItem('todos', JSON.stringify(todos));
+  };
 
-  const addTodo=(title,desc)=>{
-    console.log("i am adding todo",title,desc);
-    let sno=todos[todos.length-1].sno+1;
-    const mytodo={
-      sno:sno,
-      title:title,
-      desc:desc,
-
-
+  const addTodo = (title, desc) => {
+    console.log('i am adding todo', title, desc);
+    let sno;
+    if (todos.length == 0) {
+      sno = 0;
+    } else {
+      sno = todos[todos.length - 1].sno + 1;
     }
-    conso
-  }
-  const [todos, setTodos] = useState([
-    {
-      sno: 1,
-      title: "Go to the market",
-      desc: "you need to go to the market to get this job done"
-    },
-    {
-      sno: 2,
-      title: "Go to the mall",
-      desc: "you need to go to the market to get this job done2"
-    },
-    {
-      sno: 3,
-      title: "Go to the ghat",
-      desc: "you need to go to the market to get this job done3"
-    }
-  ]);
+    const mytodo = {
+      sno: sno,
+      title: title,
+      desc: desc,
+    };
+    setTodos([...todos, mytodo]);
+    console.log(mytodo);
+  };
+  const [todos, setTodos] = useState(initTodo);
+  useEffect(() => {
+        localStorage.setItem("todos",JSON.stringify(todos));
+        
+     }, [todos])
+     
   return (
     <>
-   <AddTodo addTodo={addTodo}/>
-   <Header title="My Todo list"  searchBar={false} />
-   <Todos todos={todos} onDelete={onDelete}/>
-   
-   <Footer/>
+      <AddTodo addTodo={addTodo} />
+      <Header title="My Todo list" searchBar={false} />
+      <Todos todos={todos} onDelete={onDelete} />
+
+      <Footer />
     </>
   );
 }
